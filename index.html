@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Stock Catalyst Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>📈 AI Stock Agent</h1>
+    <button id="settingsBtn" class="secondary-btn">⚙️ API Key</button>
+  </header>
+
+  <!-- API Key Modal -->
+  <div id="apiModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Gemini API Key</h2>
+      <p>Your key is saved locally in your browser and never uploaded to GitHub. Get a free key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>.</p>
+      <input type="password" id="apiKeyInput" placeholder="Paste your Gemini API key..." />
+      <div class="modal-actions">
+        <button id="saveKeyBtn">Save Key</button>
+        <button id="closeModalBtn" class="secondary-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Watchlist (Auto-saved in localStorage) -->
+    <section class="watchlist-bar">
+      <span class="label">Saved Stocks:</span>
+      <div id="watchlistContainer" class="chips"></div>
+    </section>
+
+    <!-- Search & Date Controls -->
+    <section class="controls card">
+      <div class="input-group">
+        <label for="tickerInput">Stock Ticker</label>
+        <input type="text" id="tickerInput" placeholder="e.g. NVDA, AAPL, TSLA" />
+      </div>
+      <div class="input-group">
+        <label for="startDate">From</label>
+        <input type="date" id="startDate" />
+      </div>
+      <div class="input-group">
+        <label for="endDate">To</label>
+        <input type="date" id="endDate" />
+      </div>
+      <button id="analyzeBtn">Analyze Stock</button>
+    </section>
+
+    <div id="statusBar" class="status hidden"></div>
+
+    <!-- Price & Market Comparison -->
+    <section id="priceSection" class="grid hidden">
+      <div class="card">
+        <h3 id="stockTitle">Stock</h3>
+        <div class="price-row">
+          <span id="stockPrice" class="big-num">--</span>
+          <span id="stockChange" class="badge">--</span>
+        </div>
+        <p id="periodChange" class="muted"></p>
+      </div>
+      <div class="card">
+        <h3>S&amp;P 500 (Market Benchmark)</h3>
+        <div class="price-row">
+          <span id="spPrice" class="big-num">--</span>
+          <span id="spChange" class="badge">--</span>
+        </div>
+        <p id="spPeriodChange" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- AI Analysis Output -->
+    <section id="aiSection" class="card hidden">
+      <h2>🤖 AI Catalyst Breakdown</h2>
+      <div id="aiOutput" class="ai-text"></div>
+    </section>
+
+    <!-- Fetched News List -->
+    <section id="newsSection" class="card hidden">
+      <div class="news-header">
+        <h2>📰 News Articles (<span id="newsCount">0</span>)</h2>
+      </div>
+      <ul id="newsList" class="news-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
