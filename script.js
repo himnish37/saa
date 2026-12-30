@@ -1,6 +1,7 @@
 const WATCHLIST_KEY = "stock_agent_watchlist";
 const API_KEY_STORAGE = "stock_agent_gemini_key";
-const GEMINI_MODEL = "gemini-3.5-flash-lite"; // Fast, low-cost Gemini model
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const MY_PROXY_URL = "https://saa.5jft9v67pb.workers.dev"; // <-- PASTE YOUR WORKER URL HERE
 
 // DOM Elements
 const tickerInput = document.getElementById("tickerInput");
@@ -72,21 +73,12 @@ function renderWatchlist() {
   });
 }
 
-// --- CORS Proxy Fetcher ---
+// --- Cloudflare Worker Proxy Fetcher ---
 async function fetchWithProxy(targetUrl) {
-  const proxies = [
-    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
-    `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-  ];
-  for (const proxyUrl of proxies) {
-    try {
-      const res = await fetch(proxyUrl);
-      if (res.ok) return await res.text();
-    } catch (err) {
-      console.warn("Proxy failed, trying fallback...", err);
-    }
-  }
-  throw new Error("Could not fetch data through CORS proxy.");
+  const cleanProxy = MY_PROXY_URL.replace(/\/$/, "");
+  const res = await fetch(`${cleanProxy}/?url=${encodeURIComponent(targetUrl)}`);
+  if (!res.ok) throw new Error(`Proxy error (${res.status}) for ${targetUrl}`);
+  return await res.text();
 }
 
 // --- 1. Fetch Stock & S&P 500 Price Data (Yahoo Finance) ---
@@ -118,7 +110,7 @@ async function fetchPriceData(symbol, startStr, endStr) {
 async function fetchNewsChunked(ticker, startStr, endStr) {
   const start = new Date(startStr);
   const end = new Date(endStr);
-  const chunkDays = 14; // Split into 2-week windows to bypass the ~100 article RSS cap
+  const chunkDays = 14;
   const allArticles = [];
   const seenTitles = new Set();
 
@@ -163,7 +155,7 @@ async function fetchNewsChunked(ticker, startStr, endStr) {
 // --- 3. Ask Gemini AI "Why is it moving?" ---
 async function analyzeWithGemini(ticker, stockData, spData, articles, apiKey) {
   const headlines = articles
-    .slice(0, 120) // Cap to top 120 most recent headlines for speed
+    .slice(0, 120)
     .map((a) => `- [${a.pubDate.toISOString().split("T")[0]}] ${a.title}`)
     .join("\n");
 
